@@ -46,14 +46,15 @@ describe("showAssistantBubble", () => {
   it("dada una cuenta Premium con el asistente habilitado, entonces se muestra la burbuja", () => {
     expect(showAssistantBubble({ ...base, tier: "premium" }, on)).toBe(true);
   });
-  it("dada una cuenta gratis, entonces no se muestra", () => {
-    expect(showAssistantBubble(base, on)).toBe(false);
+  it("dada una cuenta gratis con el asistente habilitado, entonces también se muestra (lleva a la oferta de Premium)", () => {
+    expect(showAssistantBubble(base, on)).toBe(true);
   });
-  it("dada una cuenta Premium con el asistente deshabilitado en el servidor, entonces no se muestra", () => {
+  it("dado el asistente deshabilitado en el servidor, entonces no se muestra a nadie", () => {
     expect(showAssistantBubble({ ...base, tier: "premium" }, { assistantAvailable: false })).toBe(false);
+    expect(showAssistantBubble(base, { assistantAvailable: false })).toBe(false);
   });
   it("dados datos que todavía no cargaron, entonces no se muestra (no parpadea)", () => {
     expect(showAssistantBubble(undefined, undefined)).toBe(false);
-    expect(showAssistantBubble({ ...base, tier: "premium" }, undefined)).toBe(false);
+    expect(showAssistantBubble(base, undefined)).toBe(false);
   });
 });

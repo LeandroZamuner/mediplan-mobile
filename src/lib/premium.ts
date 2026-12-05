@@ -28,7 +28,10 @@ export function longDate(iso: string): string {
   return `${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`;
 }
 
-/** La burbuja del asistente se muestra solo a quien puede usarlo: cuenta Premium con el asistente habilitado en el servidor. */
+/**
+ * La burbuja del asistente se muestra a todas las cuentas cuando el servidor lo tiene habilitado: en Premium abre el chat y
+ * en las gratis lleva a la pantalla que ofrece pasar a Premium. Espera a tener los datos para no parpadear.
+ */
 export function showAssistantBubble(sub: Subscription | undefined, prefs: { assistantAvailable: boolean } | undefined): boolean {
-  return sub?.tier === "premium" && prefs?.assistantAvailable === true;
+  return sub !== undefined && prefs?.assistantAvailable === true;
 }
