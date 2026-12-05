@@ -1,4 +1,4 @@
-import { assistantErrorMessage, contextOf, MAX_CONTEXT } from "@/lib/assistant";
+import { assistantErrorMessage, contextOf, MAX_CONTEXT, plainText } from "@/lib/assistant";
 import { ApiError } from "@/lib/api";
 
 describe("assistant", () => {
@@ -17,5 +17,10 @@ describe("assistant", () => {
   });
   it("dada una conversación sin mensajes de la persona, entonces queda vacía", () => {
     expect(contextOf([{ role: "assistant", text: "hola" }])).toEqual([]);
+  });
+  it("dado un texto con Markdown, entonces no quedan asteriscos y las listas llevan viñetas", () => {
+    const input = "* **Enalapril (10 mg):** Todos los días.\n  * Te quedan 28.\n*Atención: stock bajo.*";
+    expect(plainText(input)).toBe("• Enalapril (10 mg): Todos los días.\n  • Te quedan 28.\nAtención: stock bajo.");
+    expect(plainText("Sin formato 2*3")).toBe("Sin formato 2*3");
   });
 });

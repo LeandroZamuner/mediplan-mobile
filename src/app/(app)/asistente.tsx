@@ -4,7 +4,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View
 import { SafeAreaView } from "react-native-safe-area-context";
 import useSWR from "swr";
 import { api } from "@/lib/api";
-import { assistantErrorMessage, contextOf, EMERGENCY_NOTE } from "@/lib/assistant";
+import { assistantErrorMessage, contextOf, EMERGENCY_NOTE, plainText } from "@/lib/assistant";
 import type { ChatMessage, Preferences, Subscription } from "@/lib/types";
 import { colors, radius } from "@/theme/tokens";
 import { Button } from "@/ui/Button";
@@ -95,7 +95,7 @@ export default function Asistente() {
         ) : null}
         {messages.map((m, i) => (
           <View key={i} style={[s.bubble, m.role === "user" ? s.mine : s.theirs]}>
-            <Text style={m.role === "user" ? s.mineText : s.theirsText}>{m.text}</Text>
+            <Text style={m.role === "user" ? s.mineText : s.theirsText}>{m.role === "assistant" ? plainText(m.text) : m.text}</Text>
           </View>
         ))}
         {busy ? <View style={[s.bubble, s.theirs]}><Text style={s.theirsText}>Pensando…</Text></View> : null}

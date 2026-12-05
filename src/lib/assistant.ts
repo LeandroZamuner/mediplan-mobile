@@ -21,3 +21,12 @@ export function contextOf(history: ChatMessage[]): ChatMessage[] {
   const first = last.findIndex((m) => m.role === "user");
   return first < 0 ? [] : last.slice(first);
 }
+
+/** Deja el texto del modelo legible aunque use Markdown: saca los asteriscos de negrita y convierte "* " en viñetas. */
+export function plainText(text: string): string {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/__(.+?)__/g, "$1")
+    .replace(/^(\s*)[*-]\s+/gm, "$1• ")
+    .replace(/(^|\s)\*(\S[^*\n]*?)\*(?=\s|[.,;:!?)]|$)/g, "$1$2");
+}
