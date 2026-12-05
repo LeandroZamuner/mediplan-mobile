@@ -2,10 +2,10 @@ import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import useSWR from "swr";
+import { usePreferences, useSubscription } from "@/features/useSubscription";
 import { api } from "@/lib/api";
 import { assistantErrorMessage, contextOf, EMERGENCY_NOTE, plainText } from "@/lib/assistant";
-import type { ChatMessage, Preferences, Subscription } from "@/lib/types";
+import type { ChatMessage, Preferences } from "@/lib/types";
 import { colors, radius } from "@/theme/tokens";
 import { Button } from "@/ui/Button";
 import { Field } from "@/ui/Field";
@@ -16,8 +16,8 @@ const SUGGESTIONS = ["¿Qué me toca tomar hoy?", "¿Cómo vengo con mis tomas e
 
 /** Chat con el asistente de IA (Premium, con consentimiento). La conversación vive solo en esta pantalla. */
 export default function Asistente() {
-  const { data: sub } = useSWR<Subscription>("/me/subscription", (p: string) => api<Subscription>(p));
-  const { data: prefs, mutate: mutatePrefs } = useSWR<Preferences>("/me/preferences", (p: string) => api<Preferences>(p));
+  const { data: sub } = useSubscription();
+  const { data: prefs, mutate: mutatePrefs } = usePreferences();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);

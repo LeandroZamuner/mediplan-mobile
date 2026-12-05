@@ -1,7 +1,9 @@
 import { Feather } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
+import { View } from "react-native";
 import type { ComponentProps } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AssistantBubble } from "@/features/AssistantBubble";
 import { unreadCount, useNotifications } from "@/features/useNotifications";
 import { useInvitations, usePlans, useSupervised } from "@/features/usePlans";
 import { tabBarMetrics } from "@/features/tab-bar";
@@ -33,6 +35,7 @@ export default function TabsLayout() {
   const unread = unreadCount(notifications.data);
 
   return (
+    <View style={{ flex: 1 }}>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -57,5 +60,7 @@ export default function TabsLayout() {
         />
       ))}
     </Tabs>
+    <AssistantBubble />
+    </View>
   );
 }
