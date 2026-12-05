@@ -2,14 +2,12 @@ import { useEffect, useState } from "react";
 import { AppState, Linking, ScrollView, StyleSheet, Switch, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import useSWR from "swr";
-import { useAuth } from "@/auth/AuthProvider";
 import { api } from "@/lib/api";
 import { longDate, premiumView, priceLabel } from "@/lib/premium";
 import type { Preferences, Subscription } from "@/lib/types";
 import { colors, radius } from "@/theme/tokens";
 import { Button } from "@/ui/Button";
 import { ConfirmModal } from "@/ui/ConfirmModal";
-import { Field } from "@/ui/Field";
 import { ScreenHeader } from "@/ui/ScreenHeader";
 import { Text } from "@/ui/Text";
 
@@ -23,12 +21,10 @@ const PREMIUM = [
 
 /** Planes y Premium: comparación, pago con Mercado Pago (se abre en el navegador), estado y baja. */
 export default function Premium() {
-  const { me } = useAuth();
   const { data: sub, error, mutate } = useSWR<Subscription>("/me/subscription", (p: string) => api<Subscription>(p));
   const { data: prefs, mutate: mutatePrefs } = useSWR<Preferences>("/me/preferences", (p: string) => api<Preferences>(p));
   const [busy, setBusy] = useState<"pay" | "sync" | "cancel" | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [payerEmail, setPayerEmail] = useState(me?.email ?? "");
   const [confirmCancel, setConfirmCancel] = useState(false);
 
   // Al volver de Mercado Pago (la app vuelve a primer plano) se consulta el estado del pago.
@@ -54,7 +50,7 @@ export default function Premium() {
     setBusy("pay");
     setMsg(null);
     try {
-      const { checkoutUrl } = await api<{ checkoutUrl: string }>("/me/subscription/checkout", { method: "POST", json: { payerEmail: payerEmail.trim() } });
+      const { checkoutUrl } = await api<{ checkoutUrl: string }>("/me/subscription/checkout", { method: "POST" });
       await Linking.openURL(checkoutUrl);
     } catch (e) {
       setMsg({ ok: false, text: e instanceof Error ? e.message : "No pudimos iniciar el pago." });
@@ -157,10 +153,8 @@ export default function Premium() {
             {view === "free" && (
               <View style={s.card}>
                 <Text style={s.h2}>Pasar a Premium</Text>
-                <Text style={s.body}>Vas a pagar en Mercado Pago, con la cuenta o la tarjeta que elijas. Se cobra todos los meses y podés cancelar cuando quieras desde esta pantalla. Premium se activa en cuanto se confirma el pago.</Text>
-                <Text style={s.label}>Correo de tu cuenta de Mercado Pago</Text>
-                <Field value={payerEmail} onChangeText={setPayerEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
-                <Button title="Pagar con Mercado Pago" loading={busy === "pay"} disabled={!payerEmail.includes("@")} onPress={() => void pay()} />
+                <Text style={s.body}>Te llevamos a Mercado Pago para pagar con tu cuenta o la tarjeta que elijas. Se cobra todos los meses y podés cancelar cuando quieras desde esta pantalla. Premium se activa en cuanto se confirma el pago.</Text>
+                <Button title="Pagar con Mercado Pago" loading={busy === "pay"} onPress={() => void pay()} />
               </View>
             )}
           </>
@@ -186,7 +180,6 @@ const s = StyleSheet.create({
   h2: { fontSize: 18, fontWeight: "600", color: colors.text },
   body: { fontSize: 14, lineHeight: 20, color: colors.text },
   muted: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
-  label: { fontSize: 13, fontWeight: "500", color: colors.text },
   price: { fontSize: 24, fontWeight: "600", color: colors.primary },
   err: { fontSize: 13, color: colors.danger },
   ok: { fontSize: 13, color: colors.success },
