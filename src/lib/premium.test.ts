@@ -1,4 +1,4 @@
-import { isPlanLimitMessage, longDate, premiumView, priceLabel } from "@/lib/premium";
+import { isPlanLimitMessage, longDate, premiumView, priceLabel, showAssistantBubble } from "@/lib/premium";
 import type { Subscription } from "@/lib/types";
 
 const base: Subscription = {
@@ -38,5 +38,22 @@ describe("textos", () => {
   });
   it("dada una fecha, entonces se escribe en español", () => {
     expect(longDate("2026-12-17T15:00:00Z")).toBe("17 de diciembre de 2026");
+  });
+});
+
+describe("showAssistantBubble", () => {
+  const on = { assistantAvailable: true };
+  it("dada una cuenta Premium con el asistente habilitado, entonces se muestra la burbuja", () => {
+    expect(showAssistantBubble({ ...base, tier: "premium" }, on)).toBe(true);
+  });
+  it("dada una cuenta gratis, entonces no se muestra", () => {
+    expect(showAssistantBubble(base, on)).toBe(false);
+  });
+  it("dada una cuenta Premium con el asistente deshabilitado en el servidor, entonces no se muestra", () => {
+    expect(showAssistantBubble({ ...base, tier: "premium" }, { assistantAvailable: false })).toBe(false);
+  });
+  it("dados datos que todavía no cargaron, entonces no se muestra (no parpadea)", () => {
+    expect(showAssistantBubble(undefined, undefined)).toBe(false);
+    expect(showAssistantBubble({ ...base, tier: "premium" }, undefined)).toBe(false);
   });
 });

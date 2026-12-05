@@ -27,3 +27,8 @@ export function longDate(iso: string): string {
   const d = new Date(iso);
   return `${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`;
 }
+
+/** La burbuja del asistente se muestra solo a quien puede usarlo: cuenta Premium con el asistente habilitado en el servidor. */
+export function showAssistantBubble(sub: Subscription | undefined, prefs: { assistantAvailable: boolean } | undefined): boolean {
+  return sub?.tier === "premium" && prefs?.assistantAvailable === true;
+}

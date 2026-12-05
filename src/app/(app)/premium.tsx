@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AppState, Linking, ScrollView, StyleSheet, Switch, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import useSWR from "swr";
+import { usePreferences, useSubscription } from "@/features/useSubscription";
 import { api } from "@/lib/api";
 import { longDate, premiumView, priceLabel } from "@/lib/premium";
 import type { Preferences, Subscription } from "@/lib/types";
@@ -21,8 +21,8 @@ const PREMIUM = [
 
 /** Planes y Premium: comparación, pago con Mercado Pago (se abre en el navegador), estado y baja. */
 export default function Premium() {
-  const { data: sub, error, mutate } = useSWR<Subscription>("/me/subscription", (p: string) => api<Subscription>(p));
-  const { data: prefs, mutate: mutatePrefs } = useSWR<Preferences>("/me/preferences", (p: string) => api<Preferences>(p));
+  const { data: sub, error, mutate } = useSubscription();
+  const { data: prefs, mutate: mutatePrefs } = usePreferences();
   const [busy, setBusy] = useState<"pay" | "sync" | "cancel" | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
