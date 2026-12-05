@@ -7,7 +7,7 @@ import { colors } from "@/theme/tokens";
 import { tabBarMetrics } from "./tab-bar";
 import { usePreferences, useSubscription } from "./useSubscription";
 
-/** Burbuja flotante que abre el asistente de IA. Solo aparece en cuentas Premium; en las gratis no se ve. */
+/** Burbuja flotante que abre el asistente de IA. En cuentas gratis lleva a la pantalla que ofrece pasar a Premium. */
 export function AssistantBubble() {
   const insets = useSafeAreaInsets();
   const sub = useSubscription();
