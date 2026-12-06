@@ -6,6 +6,7 @@ import { ApiError, api } from "@/lib/api";
 import { firebaseAuth } from "@/lib/firebase";
 import type { CaregiverLink, Me, Plan } from "@/lib/types";
 import { clearPersisted } from "@/lib/swr-cache";
+import { unregisterPushToken } from "@/notifications/push";
 import { needsOnboarding } from "./onboarding";
 
 /** loading · signedOut · needsVerification (correo sin verificar) · ready (`me` disponible) · error */
@@ -109,7 +110,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => onAuthStateChanged(firebaseAuth(), (u) => void load(u)), [load]);
 
   const recheck = useCallback(() => load(firebaseAuth().currentUser), [load]);
-  const signOut = useCallback(() => fbSignOut(firebaseAuth()), []);
+  const signOut = useCallback(async () => {
+    await unregisterPushToken(); // este celular deja de recibir los avisos de la cuenta que se cierra
+    await fbSignOut(firebaseAuth());
+  }, []);
   const value = useMemo(
     () => ({ status, firebaseUser, me, error, onboarded, completeOnboarding, recheck, signOut }),
     [status, firebaseUser, me, error, onboarded, completeOnboarding, recheck, signOut],

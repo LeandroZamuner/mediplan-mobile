@@ -4,6 +4,8 @@
  */
 export const CHANNEL_NORMAL = "doses_v2";
 export const CHANNEL_STRONG = "doses_strong_v2";
+/** Avisos que manda el servidor por push (toma omitida de una persona que cuidás, stock bajo). Mismo id que usa la API. */
+export const CHANNEL_ALERTS = "alerts_v1";
 /** Ids de versiones anteriores: se borran al arrancar. */
 export const LEGACY_CHANNELS = ["doses", "doses_strong"];
 
