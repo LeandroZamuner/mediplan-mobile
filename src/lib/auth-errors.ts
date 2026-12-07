@@ -18,6 +18,14 @@ export function authErrorMessage(error: unknown): string {
       return "Revisá el correo: no parece válido.";
     case "auth/too-many-requests":
       return "Hiciste demasiados intentos. Esperá unos minutos y volvé a probar.";
+    case "auth/account-exists-with-different-credential":
+      return "Ya existe una cuenta con ese correo. Ingresá con tu contraseña.";
+    case "auth/operation-not-allowed":
+      return "El ingreso con Google no está habilitado todavía.";
+    case "PLAY_SERVICES_NOT_AVAILABLE":
+      return "Tu celular no tiene los servicios de Google Play disponibles o actualizados.";
+    case "DEVELOPER_ERROR":
+      return "El ingreso con Google no está configurado en esta versión de la app.";
     case "auth/network-request-failed":
       return "No hay conexión. Revisá tu internet y probá de nuevo.";
     default:

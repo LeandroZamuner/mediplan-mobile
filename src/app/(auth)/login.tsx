@@ -5,6 +5,7 @@ import { StyleSheet, View } from "react-native";
 import { Text } from "@/ui/Text";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { firebaseAuth } from "@/lib/firebase";
+import { signInWithGoogle } from "@/lib/google-signin";
 import { Button } from "@/ui/Button";
 import { Field } from "@/ui/Field";
 import { GradientScreen } from "@/ui/GradientScreen";
@@ -28,17 +29,29 @@ export default function Login() {
     }
   }
 
+  async function google() {
+    setBusy(true);
+    setError("");
+    try {
+      await signInWithGoogle();
+    } catch (e) {
+      setError(authErrorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <GradientScreen>
       <BackButton />
       <View style={s.spacer} />
       <Text style={s.title}>Iniciar sesión con:</Text>
-      {/* TODO: "Cuenta de Google" del diseño (requiere configurar Google en Firebase y el cliente OAuth de Android). */}
       <View style={s.form}>
         <Field onDark placeholder="Credenciales o correo electrónico" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
         <Field onDark placeholder="Contraseña" secureTextEntry value={password} onChangeText={setPassword} />
         {error ? <Text style={s.error}>{error}</Text> : null}
         <Button title="Ingresar" onDark disabled={!ready} loading={busy} onPress={submit} />
+        <Button title="Continuar con Google" variant="soft" disabled={busy} onPress={() => void google()} />
         <Button title="¿Olvidaste tu contraseña?" variant="ghost" onDark onPress={() => router.push("/recuperar")} />
         <Button title="Crear cuenta" variant="ghost" onDark onPress={() => router.replace("/register")} />
       </View>

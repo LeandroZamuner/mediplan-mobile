@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "258580820880-927qaok3ivjl101qmd0bu5k9pfi1nmfs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.leandrozamuner.mediplan",
+            "certificate_hash": "f391f1f9b9cef5eab1bdc1f76305a089a3f45c5c"
+          }
+        },
+        {
           "client_id": "258580820880-k68ui1khe4kmivdd8i4so1h3o9alp3hd.apps.googleusercontent.com",
           "client_type": 3
         }
