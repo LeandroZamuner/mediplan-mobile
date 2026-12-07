@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "258580820880",
+    "project_id": "mediplan-4f001",
+    "storage_bucket": "mediplan-4f001.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:258580820880:android:f537649d3afbc5cd35b915",
+        "android_client_info": {
+          "package_name": "com.leandrozamuner.mediplan"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "258580820880-k68ui1khe4kmivdd8i4so1h3o9alp3hd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDlxCaf-9dWv1mq9DbKzarb56gy2gFkkGc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "258580820880-k68ui1khe4kmivdd8i4so1h3o9alp3hd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
