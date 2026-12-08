@@ -55,8 +55,14 @@ describe("unregisterPushToken", () => {
   it("dado un celular registrado, cuando se cierra la sesión, entonces se da de baja el token en la API y se borra el guardado", async () => {
     await AsyncStorage.setItem("mediplan.pushToken", "token-fcm-1");
     await unregisterPushToken();
-    expect(api).toHaveBeenCalledWith("/devices", { method: "DELETE", json: { token: "token-fcm-1" } });
+    expect(api).toHaveBeenCalledWith("/devices", { method: "DELETE", json: { token: "token-fcm-1" }, headers: undefined });
     expect(await AsyncStorage.getItem("mediplan.pushToken")).toBeNull();
+  });
+
+  it("dado el token de la cuenta que se está cerrando, cuando se da de baja, entonces el pedido lleva ese token (ya no habrá sesión para autenticarlo)", async () => {
+    await AsyncStorage.setItem("mediplan.pushToken", "token-fcm-1");
+    await unregisterPushToken("id-token-cuenta");
+    expect(api).toHaveBeenCalledWith("/devices", { method: "DELETE", json: { token: "token-fcm-1" }, headers: { Authorization: "Bearer id-token-cuenta" } });
   });
 
   it("dado un celular que nunca se registró, cuando se cierra la sesión, entonces no llama a la API", async () => {

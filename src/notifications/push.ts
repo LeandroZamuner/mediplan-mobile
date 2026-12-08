@@ -26,12 +26,15 @@ export async function registerPushToken(): Promise<boolean> {
   }
 }
 
-/** Da de baja este celular (al cerrar sesión) para que no reciba avisos de otra cuenta. */
-export async function unregisterPushToken(): Promise<void> {
+/**
+ * Da de baja este celular (al cerrar sesión) para que no reciba avisos de otra cuenta. Si se llama justo antes de cerrar la
+ * sesión, hay que pasar el token de acceso de la cuenta: después de cerrarla ya no habría con qué autenticar el pedido.
+ */
+export async function unregisterPushToken(authToken?: string | null): Promise<void> {
   try {
     const token = await AsyncStorage.getItem(TOKEN_KEY);
     if (!token) return;
-    await api("/devices", { method: "DELETE", json: { token } });
+    await api("/devices", { method: "DELETE", json: { token }, headers: authToken ? { Authorization: `Bearer ${authToken}` } : undefined });
     await AsyncStorage.removeItem(TOKEN_KEY);
   } catch (e) {
     console.warn("[mediplan] no se pudo dar de baja el celular de los avisos push:", e);

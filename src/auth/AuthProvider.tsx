@@ -112,9 +112,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const recheck = useCallback(() => load(firebaseAuth().currentUser), [load]);
   const signOut = useCallback(async () => {
-    await unregisterPushToken(); // este celular deja de recibir los avisos de la cuenta que se cierra
+    const auth = firebaseAuth();
+    // La baja del celular en la API puede tardar (el servidor gratuito tarda cerca de un minuto en despertar): se hace por detrás
+    // y no frena el cierre de sesión. Se toma el token ahora, porque después de cerrar la sesión ya no se podría autenticar.
+    const pending = auth.currentUser?.getIdToken().catch(() => null);
+    const idToken = pending ? await Promise.race([pending, new Promise<null>((r) => setTimeout(() => r(null), 2000))]) : null;
+    void unregisterPushToken(idToken);
     await googleSignOut();
-    await fbSignOut(firebaseAuth());
+    await fbSignOut(auth);
   }, []);
   const value = useMemo(
     () => ({ status, firebaseUser, me, error, onboarded, completeOnboarding, recheck, signOut }),
