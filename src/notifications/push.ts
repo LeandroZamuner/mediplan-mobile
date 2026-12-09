@@ -11,12 +11,15 @@ const TOKEN_KEY = "mediplan.pushToken";
  * Usa el token de Firebase Cloud Messaging de Android. Si falta algo (permiso, configuración de Firebase en el APK),
  * no pasa nada: los avisos igual se ven al abrir la pestaña Avisos.
  */
-export async function registerPushToken(): Promise<boolean> {
+export async function registerPushToken(knownToken?: string): Promise<boolean> {
   if (Platform.OS !== "android") return false;
   try {
     if (!(await ensureNotificationPermission())) return false;
-    const { data } = await Notifications.getDevicePushTokenAsync();
+    // Pedir el token (getDevicePushTokenAsync) avisa a quienes escuchan cambios de token: por eso el listener pasa el token que
+    // recibió, así no vuelve a pedirlo (eso armaba un bucle de pedidos a la API que dejaba la app lenta).
+    const data = knownToken ?? (await Notifications.getDevicePushTokenAsync()).data;
     if (typeof data !== "string" || data === "") return false;
+    if ((await AsyncStorage.getItem(TOKEN_KEY)) === data) return true; // ya está registrado: no se repite el pedido
     await api("/devices", { method: "POST", json: { token: data, platform: "android" } });
     await AsyncStorage.setItem(TOKEN_KEY, data);
     return true;
@@ -45,7 +48,7 @@ export async function unregisterPushToken(authToken?: string | null): Promise<vo
 export function watchPushToken(): () => void {
   if (Platform.OS !== "android") return () => undefined;
   try {
-    const sub = Notifications.addPushTokenListener(() => void registerPushToken());
+    const sub = Notifications.addPushTokenListener((t) => void registerPushToken(typeof t?.data === "string" ? t.data : undefined));
     return () => sub.remove();
   } catch {
     return () => undefined;
