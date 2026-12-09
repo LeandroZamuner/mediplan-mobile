@@ -35,6 +35,18 @@ describe("registerPushToken", () => {
     expect(await AsyncStorage.getItem("mediplan.pushToken")).toBe("token-fcm-1");
   });
 
+  it("dado un token que ya estaba registrado, cuando se vuelve a registrar, entonces no repite el pedido a la API", async () => {
+    await AsyncStorage.setItem("mediplan.pushToken", "token-fcm-1");
+    expect(await registerPushToken("token-fcm-1")).toBe(true);
+    expect(api).not.toHaveBeenCalled();
+  });
+
+  it("dado un token recibido del listener, cuando se registra, entonces no vuelve a pedirlo al sistema (evita el bucle)", async () => {
+    expect(await registerPushToken("token-fcm-2")).toBe(true);
+    expect(Notifications.getDevicePushTokenAsync).not.toHaveBeenCalled();
+    expect(api).toHaveBeenCalledWith("/devices", { method: "POST", json: { token: "token-fcm-2", platform: "android" } });
+  });
+
   it("dado que la persona no concedió el permiso de notificaciones, cuando se registra, entonces no se pide el token ni se llama a la API", async () => {
     (ensureNotificationPermission as jest.Mock).mockResolvedValue(false);
     expect(await registerPushToken()).toBe(false);
