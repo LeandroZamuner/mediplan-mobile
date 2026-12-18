@@ -16,6 +16,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
   const ready = email.includes("@") && password.length > 0;
 
   async function submit() {
@@ -31,6 +32,7 @@ export default function Login() {
 
   async function google() {
     setBusy(true);
+    setGoogleBusy(true);
     setError("");
     try {
       await signInWithGoogle();
@@ -38,6 +40,7 @@ export default function Login() {
       setError(authErrorMessage(e));
     } finally {
       setBusy(false);
+      setGoogleBusy(false);
     }
   }
 
@@ -51,7 +54,7 @@ export default function Login() {
         <Field onDark placeholder="Contraseña" secureTextEntry value={password} onChangeText={setPassword} />
         {error ? <Text style={s.error}>{error}</Text> : null}
         <Button title="Ingresar" onDark disabled={!ready} loading={busy} onPress={submit} />
-        <Button title="Continuar con Google" variant="soft" disabled={busy} onPress={() => void google()} />
+        <Button title="Continuar con Google" variant="soft" disabled={busy} loading={googleBusy} onPress={() => void google()} />
         <Button title="¿Olvidaste tu contraseña?" variant="ghost" onDark onPress={() => router.push("/recuperar")} />
         <Button title="Crear cuenta" variant="ghost" onDark onPress={() => router.replace("/register")} />
       </View>

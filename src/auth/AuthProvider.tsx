@@ -23,6 +23,10 @@ type Value = {
   completeOnboarding: () => Promise<void>;
   recheck: () => Promise<void>;
   signOut: () => Promise<void>;
+  /** Hay una sesión recién iniciada cargándose (pantalla de acceso todavía visible). */
+  signingIn: boolean;
+  /** Se está cerrando la sesión. */
+  signingOut: boolean;
 };
 
 const Ctx = createContext<Value | null>(null);
@@ -47,6 +51,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
   const latestLoad = useRef(0);
+  const statusRef = useRef<AuthStatus>("loading");
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
+  const [signingIn, setSigningIn] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   const completeOnboarding = useCallback(async () => {
     setOnboarded(true);
@@ -60,6 +70,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const mine = ++latestLoad.current;
     const stale = () => mine !== latestLoad.current;
     setFirebaseUser(user);
+    // Al iniciar sesión desde la pantalla de acceso, cargar la cuenta tarda: se avisa en pantalla (no si es solo una actualización con la app ya abierta).
+    setSigningIn(!!user && statusRef.current === "signedOut");
     if (!user) {
       void clearPersisted();
       void swrMutate(() => true, undefined, { revalidate: false });
@@ -74,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!user.emailVerified) {
         setMe(null);
         setStatus("needsVerification");
+        setSigningIn(false);
         return;
       }
       await user.getIdToken(true);
@@ -101,17 +114,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setMe(profile);
       setError(null);
       setStatus("ready");
+      setSigningIn(false);
     } catch (e) {
       if (stale()) return;
       setError(e instanceof Error ? e.message : "No pudimos conectar con MediPlan");
       setStatus("error");
+      setSigningIn(false);
     }
   }, [swrMutate]);
 
   useEffect(() => onAuthStateChanged(firebaseAuth(), (u) => void load(u)), [load]);
 
   const recheck = useCallback(() => load(firebaseAuth().currentUser), [load]);
-  const signOut = useCallback(async () => {
+  const doSignOut = useCallback(async () => {
     const auth = firebaseAuth();
     // La baja del celular en la API puede tardar (el servidor gratuito tarda cerca de un minuto en despertar): se hace por detrás
     // y no frena el cierre de sesión. Se toma el token ahora, porque después de cerrar la sesión ya no se podría autenticar.
@@ -121,9 +136,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await googleSignOut();
     await fbSignOut(auth);
   }, []);
+  const signOut = useCallback(async () => {
+    setSigningOut(true);
+    try {
+      await doSignOut();
+    } finally {
+      setSigningOut(false);
+    }
+  }, [doSignOut]);
   const value = useMemo(
-    () => ({ status, firebaseUser, me, error, onboarded, completeOnboarding, recheck, signOut }),
-    [status, firebaseUser, me, error, onboarded, completeOnboarding, recheck, signOut],
+    () => ({ status, firebaseUser, me, error, onboarded, completeOnboarding, recheck, signOut, signingIn, signingOut }),
+    [status, firebaseUser, me, error, onboarded, completeOnboarding, recheck, signOut, signingIn, signingOut],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
