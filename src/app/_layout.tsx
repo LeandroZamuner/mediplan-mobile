@@ -7,6 +7,7 @@ import { SwrProvider } from "@/lib/SwrProvider";
 import { ConnectingScreen, useSlowAfter } from "@/ui/ConnectingScreen";
 import { GradientScreen } from "@/ui/GradientScreen";
 import { Button } from "@/ui/Button";
+import { BusyOverlay } from "@/ui/BusyOverlay";
 import { useEffect } from "react";
 import { AppState } from "react-native";
 import { Text } from "@/ui/Text";
@@ -22,7 +23,7 @@ import { useSWRConfig } from "swr";
 void SplashScreen.preventAutoHideAsync();
 
 function Routes() {
-  const { status, error, recheck, onboarded } = useAuth();
+  const { status, error, recheck, onboarded, signingIn, signingOut } = useAuth();
   const { mutate } = useSWRConfig();
   // Tomas marcadas sin internet: se envían al abrir la app, al volver a ella y al iniciar sesión.
   useEffect(() => {
@@ -54,6 +55,7 @@ function Routes() {
       </GradientScreen>
     );
   return (
+    <>
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={status === "signedOut"}>
         <Stack.Screen name="(auth)" />
@@ -73,6 +75,8 @@ function Routes() {
         <Stack.Screen name="alarma" options={{ presentation: "fullScreenModal", animation: "fade", gestureEnabled: false }} />
       </Stack.Protected>
     </Stack>
+    {signingOut ? <BusyOverlay title="Cerrando sesión…" /> : signingIn ? <BusyOverlay title="Ingresando…" body="Estamos cargando tu cuenta. Si el servidor estaba dormido, puede tardar hasta un minuto la primera vez. No cierres la app." /> : null}
+    </>
   );
 }
 
